@@ -9,7 +9,14 @@
   programs.kdeconnect.enable = true;
 
   programs.firefox.enable = true;
-  services.flatpak.enable = true;
+  services.flatpak = {
+    enable = true;
+    remotes = [{
+      name = "flathub";
+      location = "https://dl.flathub.org/repo/flathub.flatpakrepo";
+    }];
+    packages = [ ];
+  };
 
   environment.etc."xdg/gtk-3.0/settings.ini".text = ''
     [Settings]
@@ -65,6 +72,9 @@
     antigravity-ide-fhs
     kdePackages.kate
     darkly
+    ladybird
+    kdePackages.falkon
+    brave
 
     # --- Sistem ve Terminal Araçları ---
     vim
@@ -76,6 +86,7 @@
     lshw
     gparted
     nixd
+
 
     # --- Varsayılan İmleç Teması (Breeze) ---
     (lib.hiPrio (pkgs.writeTextDir "share/icons/default/index.theme" ''

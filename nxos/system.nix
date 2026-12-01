@@ -1,8 +1,14 @@
 { config, lib, pkgs, vars, ... }:
 {
   # --- Çekirdek ve Nix Ayarları ---
-  nixpkgs.config.allowUnfree = true;
+  system.stateVersion = vars.stateVersion;
 
+  nixpkgs.config.allowUnfree = true;
+  environment.sessionVariables.NIXPKGS_ALLOW_UNFREE = "1";
+
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+  boot.loader.systemd-boot.configurationLimit = 3;
   boot.kernelPackages = pkgs.linuxPackages_latest;
   zramSwap = {
     enable = true;

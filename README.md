@@ -6,7 +6,7 @@
 sudo rm -rf /etc/nixos && \
 sudo mkdir -p /etc/nixos && sudo chown $USER:users /etc/nixos && \
 nix-shell -p git --run "git clone https://github.com/velitegin/nixos.git /etc/nixos" && \
-sudo nixos-generate-config --show-hardware-config > /etc/nixos/hosts/hardware-configuration.nix && \
+sudo nixos-generate-config --show-hardware-config > /etc/nixos/nxos/hardware-configuration.nix && \
 sudo nixos-rebuild boot --flake /etc/nixos#nx --option extra-experimental-features "nix-command flakes"
 ```
 
