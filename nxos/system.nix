@@ -16,20 +16,25 @@
   };
   services.fstrim.enable = true;
 
-  programs.nh.enable = true;
+  programs.nh = {
+    enable = true;
+    flake = "/etc/nixos";
+    clean = {
+      enable = true;
+      dates = "Sat *-*-* 11:00:00";
+      extraArgs = "--keep 3 ";
+    };
+  };
 
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
     auto-optimise-store = true;
     max-jobs = "auto";
-    cores = 0;
     http-connections = 50;
   };
 
   # --- Saat ve Bölge / Dil ---
   time.timeZone = vars.timeZone;
-  time.hardwareClockInLocalTime = false;
-  services.timesyncd.enable = true;
   networking.timeServers = [ "time.cloudflare.com" "pool.ntp.org" ];
 
   i18n.defaultLocale = vars.locale;
@@ -83,10 +88,4 @@
       ${pkgs.coreutils}/bin/env HOME=/home/${vars.username} \
       ${config.nix.package}/bin/nix flake update --flake /etc/nixos
   '';
-
-  nix.gc = {
-    automatic = true;
-    dates = "Sat *-*-* 11:00:00";
-    options = "--delete-older-than 14d";
-  };
 }

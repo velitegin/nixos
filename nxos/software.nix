@@ -9,14 +9,7 @@
   programs.kdeconnect.enable = true;
 
   programs.firefox.enable = true;
-  services.flatpak = {
-    enable = true;
-    remotes = [{
-      name = "flathub";
-      location = "https://dl.flathub.org/repo/flathub.flatpakrepo";
-    }];
-    packages = [ ];
-  };
+  services.flatpak.enable = true;
 
   environment.etc."xdg/gtk-3.0/settings.ini".text = ''
     [Settings]
@@ -66,21 +59,18 @@
   # ==========================================
   environment.systemPackages = with pkgs; [
     # --- Tarayıcı ve Masaüstü Uygulamaları ---
-    floorp-bin
     discord
     onlyoffice-desktopeditors
     antigravity-ide-fhs
     kdePackages.kate
     darkly
     ladybird
-    kdePackages.falkon
     brave
 
     # --- Sistem ve Terminal Araçları ---
     vim
     wget
     curl
-    git
     htop
     pciutils
     lshw

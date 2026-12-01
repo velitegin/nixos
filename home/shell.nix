@@ -1,4 +1,4 @@
-{ pkgs, vars, ... }:
+{ pkgs, ... }:
 let
   ffbk = pkgs.writeShellScriptBin "ffbk" ''
     set -euo pipefail
@@ -63,9 +63,9 @@ let
   '';
 
   nxAliases = {
-    nxbt = "git -C /etc/nixos add -A && nh os boot /etc/nixos -H ${vars.hostName}";
-    nxnw = "git -C /etc/nixos add -A && nh os switch /etc/nixos -H ${vars.hostName}";
-    nxt = "git -C /etc/nixos add -A && nh os test /etc/nixos -H ${vars.hostName}";
+    nxbt = "git -C /etc/nixos add -A && nh os boot";
+    nxnw = "git -C /etc/nixos add -A && nh os switch";
+    nxt = "git -C /etc/nixos add -A && nh os test";
     nxup = "sh -c 'cd /etc/nixos && git add -A && (git diff --cached --quiet || git commit -m \"$(date +%Y-%m-%d_%H:%M)\") && git push'";
     nxfl = "nix flake update --flake /etc/nixos";
     nxgc = "nh clean all --keep 3";
