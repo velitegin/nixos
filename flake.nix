@@ -66,10 +66,6 @@
               home.username = vars.username;
               home.homeDirectory = "/home/${vars.username}";
               home.stateVersion = vars.stateVersion;
-
-              xdg.configFile."nixpkgs/config.nix".text = ''
-                { allowUnfree = true; }
-              '';
             };
           }
         ];

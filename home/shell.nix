@@ -1,82 +1,37 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 let
-  ffbk = pkgs.writeShellScriptBin "ffbk" ''
-    set -euo pipefail
-    SRC="$HOME/.config/mozilla/firefox"
-    DST="/mnt/depo/yedek/firefox"
+  # ==========================================
+  # nx komutları: tek liste, hem alias'lar hem `nx` yardımı buradan üretilir.
+  # cmd = null olanlar home/scripts.nix içindeki betiklerdir.
+  # ==========================================
+  nxCommands = [
+    { name = "nxbt"; cmd = "git -C /etc/nixos add -A && nh os boot";   desc = "Yeni nesli derle ve bir sonraki açılışa hazırla (boot)"; }
+    { name = "nxnw"; cmd = "git -C /etc/nixos add -A && nh os switch"; desc = "Yeni nesli derle ve hemen uygula (switch)"; }
+    { name = "nxt";  cmd = "git -C /etc/nixos add -A && nh os test";   desc = "Yeni nesli boot girdisi oluşturmadan test et (test)"; }
+    { name = "nxup"; cmd = null;                                       desc = "Değişiklikleri commit edip GitHub'a gönder (nxup \"mesaj\")"; }
+    { name = "nxfl"; cmd = "nix flake update --flake /etc/nixos";      desc = "flake.lock içindeki tüm girdileri güncelle"; }
+    { name = "nxgc"; cmd = "nh clean all --keep 5";                    desc = "Son 5 nesli koruyarak eski nesilleri temizle"; }
+    { name = "nxls"; cmd = "nixos-rebuild list-generations";           desc = "Sistem nesillerini listele"; }
+    { name = "ffbk"; cmd = null;                                       desc = "Firefox profilini /mnt/depo altına delta yedekle"; }
+    { name = "ffrs"; cmd = null;                                       desc = "Firefox profilini /mnt/depo yedeğinden geri yükle"; }
+  ];
 
-    if ${pkgs.procps}/bin/pgrep -x firefox >/dev/null || ${pkgs.procps}/bin/pgrep -x .firefox-wrappe >/dev/null; then
-      echo "Hata: Yedek almadan once Firefox'u kapat."
-      exit 1
-    fi
+  nxAliases = lib.listToAttrs (
+    map (c: lib.nameValuePair c.name c.cmd) (lib.filter (c: c.cmd != null) nxCommands)
+  );
 
-    if ! ${pkgs.util-linux}/bin/mountpoint -q /mnt/depo; then
-      echo "Hata: /mnt/depo bagli degil."
-      exit 1
-    fi
+  padRight = n: s: s + lib.concatStrings (lib.genList (_: " ") (n - lib.stringLength s));
 
-    if [ ! -d "$SRC" ]; then
-      echo "Hata: Firefox profil klasoru bulunamadi ($SRC)."
-      exit 1
-    fi
-
-    mkdir -p "$DST"
-    ${pkgs.rsync}/bin/rsync -a --delete --info=stats1 \
-      --exclude='cache2/' \
-      --exclude='startupCache/' \
-      --exclude='shader-cache/' \
-      --exclude='minidumps/' \
-      --exclude='Crash Reports/' \
-      --exclude='*.sqlite-wal' \
-      --exclude='*.sqlite-shm' \
-      --exclude='lock' \
-      --exclude='.parentlock' \
-      "$SRC/" "$DST/"
-
-    echo "Firefox delta yedegi tamamlandi -> $DST"
+  nx = pkgs.writeShellScriptBin "nx" ''
+    cat <<'EOF'
+    ${lib.concatMapStringsSep "\n" (c: "${padRight 5 c.name}: ${c.desc}") nxCommands}
+    EOF
   '';
-
-  ffrs = pkgs.writeShellScriptBin "ffrs" ''
-    set -euo pipefail
-    SRC="$HOME/.config/mozilla/firefox"
-    DST="/mnt/depo/yedek/firefox"
-
-    if ${pkgs.procps}/bin/pgrep -x firefox >/dev/null || ${pkgs.procps}/bin/pgrep -x .firefox-wrappe >/dev/null; then
-      echo "Hata: Geri yuklemeden once Firefox'u kapat."
-      exit 1
-    fi
-
-    if [ ! -d "$DST" ]; then
-      echo "Hata: Yedek klasoru bulunamadi ($DST)."
-      exit 1
-    fi
-
-    read -r -p "Mevcut Firefox profili yedekle degistirilecek. Devam? [e/H]: " onay
-    case "$onay" in
-      e|E) ;;
-      *) echo "Iptal edildi."; exit 0 ;;
-    esac
-
-    mkdir -p "$SRC"
-    ${pkgs.rsync}/bin/rsync -a --delete --info=stats1 "$DST/" "$SRC/"
-    echo "Firefox yedegi geri yuklendi -> $SRC"
-  '';
-
-  nxAliases = {
-    nxbt = "git -C /etc/nixos add -A && nh os boot";
-    nxnw = "git -C /etc/nixos add -A && nh os switch";
-    nxt = "git -C /etc/nixos add -A && nh os test";
-    nxup = "sh -c 'cd /etc/nixos && git add -A && (git diff --cached --quiet || git commit -m \"$(date +%Y-%m-%d_%H:%M)\") && git push'";
-    nxfl = "nix flake update --flake /etc/nixos";
-    nxgc = "nh clean all --keep 3";
-    nxls = "nixos-rebuild list-generations";
-    scbk = "cp ~/.config/kglobalshortcutsrc /etc/nixos/home/kglobalshortcutsrc && echo 'KDE kisayollari /etc/nixos/home/ altina yedeklendi.'";
-    scrs = "cp /etc/nixos/home/kglobalshortcutsrc ~/.config/kglobalshortcutsrc && echo 'KDE kisayollari geri yuklendi (etkili olmasi icin oturumu yeniden baslat).'";
-    nx = "printf '%s\\n' 'nxbt : Yeni nesli derle ve bir sonraki acilisa (boot) hazirla' 'nxnw : Yeni nesli derle ve hemen uygula (switch)' 'nxt  : Yeni nesli boot girdisi olusturmadan test et (test)' 'nxup : /etc/nixos degisikliklerini commit edip GitHuba yedekle' 'nxfl : flake.lock icindeki tum girdileri guncelle' 'nxgc : Son 3 nesli koruyarak eski nesilleri ve cop paketleri temizle' 'nxls : Mevcut sistem nesillerini (generations) listele' 'ffbk : Firefox profilini /mnt/depo altina delta yedekle' 'ffrs : Firefox profilini /mnt/depo yedeginden geri yukle' 'scbk : KDE kisayollarini /etc/nixos/home altina yedekle' 'scrs : Yedeklenen KDE kisayollarini geri yukle'";
-  };
 in
 {
-  home.packages = [ ffbk ffrs ];
+  imports = [ ./scripts.nix ];
+
+  home.packages = [ nx ];
 
   programs.bash = {
     enable = true;

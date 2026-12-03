@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 {
   imports = [ ./plasma-assets.nix ];
 
@@ -189,6 +189,9 @@
 
     # ==========================================
     # Kısayollar (kglobalshortcutsrc)
+    # Tüm özel global kısayollar burada; varsayılandan farklı olanlar.
+    # Yeni kısayol eklerken: Sistem Ayarları'nda ata, sonra
+    # `nix run github:nix-community/plasma-manager` (rc2nix) çıktısından buraya taşı.
     # ==========================================
     shortcuts = {
       kwin = {
@@ -218,21 +221,48 @@
         "Window to Desktop 3" = "Meta+^";
       };
 
-      plasmashell = {
-        "activate application launcher" = "Alt+F1";
-        "activate task manager entry 1" = [ ];
-        "activate task manager entry 2" = [ ];
-        "activate task manager entry 3" = [ ];
-        "activate task manager entry 4" = [ ];
-        "activate task manager entry 5" = [ ];
-        "activate task manager entry 6" = [ ];
-        "activate task manager entry 7" = [ ];
-        "activate task manager entry 8" = [ ];
-        "activate task manager entry 9" = [ ];
-        "manage activities" = [ ];
-        "next activity" = "Meta+A";
-        "previous activity" = "Meta+Shift+A";
+      # Meta+1..9 masaüstü geçişine ayrıldığı için görev yöneticisi kısayolları boş
+      plasmashell =
+        lib.genAttrs (map (n: "activate task manager entry ${toString n}") (lib.range 1 9)) (_: [ ])
+        // {
+          "activate application launcher" = "Alt+F1";
+          "manage activities" = [ ];
+          "next activity" = "Meta+A";
+          "previous activity" = "Meta+Shift+A";
+        };
+
+      # --- Uygulama kısayolları ---
+      "services/firefox.desktop" = {
+        "_launch" = "Meta+F";
+        "new-private-window" = "Meta+Shift+F";
       };
+      "services/org.kde.konsole.desktop"."_launch" = [
+        "Ctrl+Alt+T"
+        "Meta+Return"
+      ];
+      "services/org.kde.krunner.desktop"."_launch" = [
+        "Search"
+        "Alt+Space"
+        "Alt+F2"
+        "Meta+D"
+      ];
+      "services/org.kde.spectacle.desktop" = {
+        "_launch" = [
+          "Print"
+          "Meta+S"
+        ];
+        "RecordRegion" = "Meta+R";
+        "RecordScreen" = [
+          "Meta+Shift+S"
+          "Meta+Alt+R"
+        ];
+        "OpenWithoutScreenshot" = "Meta+Shift+R";
+      };
+      "services/systemsettings.desktop"."_launch" = [
+        "Tools"
+        "Meta+C"
+        "Meta+I"
+      ];
     };
 
     # ==========================================

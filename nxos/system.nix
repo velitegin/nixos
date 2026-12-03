@@ -4,6 +4,7 @@
   system.stateVersion = vars.stateVersion;
 
   nixpkgs.config.allowUnfree = true;
+  # nix-shell / `nix run --impure` gibi sistem dışı kullanımlar için
   environment.sessionVariables.NIXPKGS_ALLOW_UNFREE = "1";
 
   boot.loader.systemd-boot.enable = true;
