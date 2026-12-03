@@ -61,6 +61,7 @@
     onlyoffice-desktopeditors
     vesktop
     whatsie
+    heroic
 
     # Sistem ve terminal araçları
     curl
