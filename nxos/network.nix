@@ -1,16 +1,16 @@
 { vars, ... }:
 {
-  # ==========================================
-  # Temel Ağ ve Güvenlik Duvarı
-  # ==========================================
-  networking.hostName = vars.hostName;
-  networking.networkmanager.enable = true;
-  networking.networkmanager.dns = "systemd-resolved";
-  networking.firewall.enable = true;
+  # --- Temel Ağ ve Güvenlik Duvarı ---
+  networking = {
+    hostName = vars.hostName;
+    firewall.enable = true;
+    networkmanager = {
+      enable = true;
+      dns = "systemd-resolved";
+    };
+  };
 
-  # ==========================================
-  # Şifreli DNS (DNS-over-TLS: Quad9 + Cloudflare)
-  # ==========================================
+  # --- Şifreli DNS (DNS-over-TLS: Quad9 + Cloudflare) ---
   services.resolved = {
     enable = true;
     settings.Resolve = {
@@ -21,32 +21,18 @@
     };
   };
 
-  # ==========================================
-  # DPI Aşma (zapret)
-  # ==========================================
+  # --- DPI Aşma (zapret) ---
   services.zapret = {
     enable = true;
     httpSupport = true;
     udpSupport = true;
     udpPorts = [ "443" "50000:50099" ];
     params = [
-      "--filter-tcp=80"
-      "--dpi-desync=fake,multisplit"
-      "--dpi-desync-split-pos=method+2"
-      "--dpi-desync-fooling=md5sig"
-
+      "--filter-tcp=80"  "--dpi-desync=fake,multisplit"    "--dpi-desync-split-pos=method+2" "--dpi-desync-fooling=md5sig"
       "--new"
-      "--filter-tcp=443"
-      "--dpi-desync=fake,multidisorder"
-      "--dpi-desync-split-pos=1,midsld"
-      "--dpi-desync-ttl=4"
-
+      "--filter-tcp=443" "--dpi-desync=fake,multidisorder" "--dpi-desync-split-pos=1,midsld" "--dpi-desync-ttl=4"
       "--new"
-      "--filter-udp=443,50000-50099"
-      "--dpi-desync=fake"
-      "--dpi-desync-any-protocol"
-      "--dpi-desync-cutoff=n2"
-      "--dpi-desync-repeats=6"
+      "--filter-udp=443,50000-50099" "--dpi-desync=fake" "--dpi-desync-any-protocol" "--dpi-desync-cutoff=n2" "--dpi-desync-repeats=6"
     ];
   };
 }

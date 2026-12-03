@@ -1,20 +1,23 @@
 { config, lib, pkgs, vars, ... }:
 {
-  # --- Çekirdek ve Nix Ayarları ---
+  # --- Çekirdek, Önyükleyici ve Nix ---
   system.stateVersion = vars.stateVersion;
 
   nixpkgs.config.allowUnfree = true;
-  # nix-shell / `nix run --impure` gibi sistem dışı kullanımlar için
   environment.sessionVariables.NIXPKGS_ALLOW_UNFREE = "1";
 
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.systemd-boot.configurationLimit = 5;
-  boot.kernelPackages = pkgs.linuxPackages_latest;
-  zramSwap = {
-    enable = true;
-    memoryPercent = 50;
+  boot = {
+    kernelPackages = pkgs.linuxPackages_latest;
+    loader = {
+      efi.canTouchEfiVariables = true;
+      systemd-boot = {
+        enable = true;
+        configurationLimit = 5;
+      };
+    };
   };
+
+  zramSwap = { enable = true; memoryPercent = 50; };
   services.fstrim.enable = true;
 
   programs.nh = {
@@ -34,32 +37,23 @@
     http-connections = 50;
   };
 
-  # --- Saat ve Bölge / Dil ---
+  # --- Saat, Bölge ve Klavye ---
   time.timeZone = vars.timeZone;
   networking.timeServers = [ "time.cloudflare.com" "pool.ntp.org" ];
 
-  i18n.defaultLocale = vars.locale;
-  i18n.extraLocaleSettings = lib.genAttrs [
-    "LC_ADDRESS"
-    "LC_IDENTIFICATION"
-    "LC_MEASUREMENT"
-    "LC_MONETARY"
-    "LC_NAME"
-    "LC_NUMERIC"
-    "LC_PAPER"
-    "LC_TELEPHONE"
-    "LC_TIME"
-  ] (_: vars.locale);
-
-  console.useXkbConfig = true; # konsol düzeni xkb ayarından türetilir (tek kaynak)
-  services.xserver.xkb = {
-    layout = vars.keyboardLayout;
-    variant = "";
+  i18n = {
+    defaultLocale = vars.locale;
+    extraLocaleSettings = lib.genAttrs [
+      "LC_ADDRESS" "LC_IDENTIFICATION" "LC_MEASUREMENT" "LC_MONETARY"
+      "LC_NAME" "LC_NUMERIC" "LC_PAPER" "LC_TELEPHONE" "LC_TIME"
+    ] (_: vars.locale);
   };
+
+  console.useXkbConfig = true;
+  services.xserver.xkb = { layout = vars.keyboardLayout; variant = ""; };
 
   # --- Kullanıcı ---
   programs.fish.enable = true;
-
   users.users.${vars.username} = {
     isNormalUser = true;
     description = vars.username;
@@ -67,9 +61,7 @@
     extraGroups = [ "networkmanager" "wheel" "gamemode" ];
   };
 
-  # ==========================================
-  # Otomatik Güncelleme ve Temizlik
-  # ==========================================
+  # --- Otomatik Güncelleme ---
   programs.git = {
     enable = true;
     config.safe.directory = "/etc/nixos";
@@ -80,23 +72,18 @@
     flake = "/etc/nixos#${vars.hostName}";
     dates = "Sat *-*-* 10:00:00";
     operation = "boot";
-    allowReboot = false;
     persistent = true;
   };
 
-  # Bilgisayar Cumartesi sabahı kapalıysa açılışta ikisi aynı anda tetiklenmesin;
-  # önce güncelleme bitsin, ardından temizlik çalışsın.
   systemd.services.nh-clean.after = [ "nixos-upgrade.service" ];
 
-  # Yarım kalmış (commit edilmemiş) değişiklikler varsa otomatik güncellemeyi atla;
-  # aksi halde flake.lock'u güncelle ve ayrı bir commit olarak kaydet (push elle: nxup).
   systemd.services.nixos-upgrade.preStart =
     let
       asUser = "${pkgs.util-linux}/bin/runuser -u ${vars.username} -- ${pkgs.coreutils}/bin/env HOME=/home/${vars.username}";
     in
     ''
       if [ -n "$(${asUser} ${pkgs.git}/bin/git -C /etc/nixos status --porcelain)" ]; then
-        echo "/etc/nixos icinde commit edilmemis degisiklikler var; otomatik guncelleme atlandi." >&2
+        echo "/etc/nixos kirli; otomatik guncelleme atlandi." >&2
         exit 1
       fi
       ${asUser} ${config.nix.package}/bin/nix flake update --flake /etc/nixos --commit-lock-file
