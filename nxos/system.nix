@@ -63,7 +63,7 @@
     isNormalUser = true;
     description = vars.username;
     shell = pkgs.fish;
-    extraGroups = [ "networkmanager" "wheel" "video" "gamemode" ];
+    extraGroups = [ "networkmanager" "wheel" "gamemode" ];
   };
 
   # ==========================================
