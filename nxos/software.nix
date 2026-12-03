@@ -10,6 +10,8 @@
 
   programs.firefox.enable = true;
   services.flatpak.enable = true;
+  programs.appimage.enable = true;
+  programs.appimage.binfmt = true;
 
   environment.etc."xdg/gtk-3.0/settings.ini".text = ''
     [Settings]
@@ -66,6 +68,7 @@
     darkly
     ladybird
     brave
+    whatsie
 
     # --- Sistem ve Terminal Araçları ---
     vim
