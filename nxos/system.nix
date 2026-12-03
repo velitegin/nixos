@@ -8,7 +8,7 @@
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.systemd-boot.configurationLimit = 3;
+  boot.loader.systemd-boot.configurationLimit = 5;
   boot.kernelPackages = pkgs.linuxPackages_latest;
   zramSwap = {
     enable = true;
@@ -22,7 +22,7 @@
     clean = {
       enable = true;
       dates = "Sat *-*-* 11:00:00";
-      extraArgs = "--keep 3 ";
+      extraArgs = "--keep 5 --keep-since 7d";
     };
   };
 
@@ -50,7 +50,7 @@
     "LC_TIME"
   ] (_: vars.locale);
 
-  console.keyMap = "trq";
+  console.useXkbConfig = true; # konsol düzeni xkb ayarından türetilir (tek kaynak)
   services.xserver.xkb = {
     layout = vars.keyboardLayout;
     variant = "";
@@ -83,9 +83,17 @@
     persistent = true;
   };
 
-  systemd.services.nixos-upgrade.preStart = ''
-    ${pkgs.util-linux}/bin/runuser -u ${vars.username} -- \
-      ${pkgs.coreutils}/bin/env HOME=/home/${vars.username} \
-      ${config.nix.package}/bin/nix flake update --flake /etc/nixos
-  '';
+  # Yarım kalmış (commit edilmemiş) değişiklikler varsa otomatik güncellemeyi atla;
+  # aksi halde flake.lock'u güncelle ve ayrı bir commit olarak kaydet (push elle: nxup).
+  systemd.services.nixos-upgrade.preStart =
+    let
+      asUser = "${pkgs.util-linux}/bin/runuser -u ${vars.username} -- ${pkgs.coreutils}/bin/env HOME=/home/${vars.username}";
+    in
+    ''
+      if [ -n "$(${asUser} ${pkgs.git}/bin/git -C /etc/nixos status --porcelain)" ]; then
+        echo "/etc/nixos icinde commit edilmemis degisiklikler var; otomatik guncelleme atlandi." >&2
+        exit 1
+      fi
+      ${asUser} ${config.nix.package}/bin/nix flake update --flake /etc/nixos --commit-lock-file
+    '';
 }

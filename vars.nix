@@ -9,6 +9,6 @@
 
   git = {
     name = "velitegin";
-    email = "velitegin@localhost";
+    email = "205908758+velitegin@users.noreply.github.com";
   };
 }
