@@ -1,16 +1,27 @@
-{ ... }:
+{ lib, ... }:
 {
   # ==========================================
-  # Dosya Sistemleri (Btrfs mount seçenekleri)
+  # Dosya Sistemleri (Btrfs mount seçenekleri ve veri diskleri)
   # hardware-configuration.nix ile birleşir; o dosyaya dokunmaya gerek yok.
+  # Veri disklerinde device/fsType mkDefault ile tanımlı: format sonrası bağlı
+  # olmasalar bile kurulum kırılmaz ve açılışta otomatik bağlanırlar.
   # ==========================================
   fileSystems = {
     "/".options = [ "noatime" "compress=zstd" ];
     "/nix".options = [ "noatime" "compress=zstd" ];
     "/home".options = [ "noatime" "compress=zstd" ];
-    # nofail: disk takılı/bozuk değilse sistem emergency moda düşmez
-    "/mnt/nvme".options = [ "noatime" "compress=zstd" "nofail" "x-systemd.device-timeout=10s" ];
-    "/mnt/depo".options = [ "noatime" "compress=zstd" "nofail" "x-systemd.device-timeout=10s" ];
+
+    "/mnt/nvme" = {
+      device = lib.mkDefault "/dev/disk/by-uuid/ec43d47a-d5fc-4a99-8f8d-e9cbebb885b6";
+      fsType = lib.mkDefault "btrfs";
+      options = [ "noatime" "compress=zstd" "nofail" "x-systemd.device-timeout=10s" ];
+    };
+
+    "/mnt/depo" = {
+      device = lib.mkDefault "/dev/disk/by-uuid/07bbbd51-7133-4db2-ac0c-46bb4e19642c";
+      fsType = lib.mkDefault "btrfs";
+      options = [ "noatime" "compress=zstd" "nofail" "x-systemd.device-timeout=10s" ];
+    };
   };
 
   services.btrfs.autoScrub = {

@@ -84,6 +84,10 @@
     persistent = true;
   };
 
+  # Bilgisayar Cumartesi sabahı kapalıysa açılışta ikisi aynı anda tetiklenmesin;
+  # önce güncelleme bitsin, ardından temizlik çalışsın.
+  systemd.services.nh-clean.after = [ "nixos-upgrade.service" ];
+
   # Yarım kalmış (commit edilmemiş) değişiklikler varsa otomatik güncellemeyi atla;
   # aksi halde flake.lock'u güncelle ve ayrı bir commit olarak kaydet (push elle: nxup).
   systemd.services.nixos-upgrade.preStart =
