@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796230872,
-        "narHash": "sha256-9a7gXi6n3D0sDrTLAxe7nPuGnORAJLEUD5RdYAnQaIs=",
+        "lastModified": 1796309565,
+        "narHash": "sha256-iWVYnOfaPAyAwOsmObU2mZxdvAm70yruQ+hnThl5syw=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "143473a3f5ea6e53c3b3160ea2fa1bf0d57c2440",
+        "rev": "782454e2b534532bf0dfbd23227cd9c98a7a7f28",
         "type": "github"
       },
       "original": {
@@ -36,10 +36,119 @@
         "type": "github"
       }
     },
+    "plasma-manager": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1785762349,
+        "narHash": "sha256-jZhZkzAwc7f3exzcTDJWP2WCAchCv0iNC3UF/QsahdQ=",
+        "owner": "nix-community",
+        "repo": "plasma-manager",
+        "rev": "a19a2a029fa180911bd89c554dca1616e10f4c1d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "plasma-manager",
+        "type": "github"
+      }
+    },
+    "plasmoid-advanced-indicator": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794248876,
+        "narHash": "sha256-Ka42dbyg/1x5qxG+vKqxekZeIeEZXx2i3qIyb8DA2wM=",
+        "owner": "DualityKyle",
+        "repo": "advanced-desktop-indicator",
+        "rev": "4e3202beb86fc540a8e4d1ecabfccd07ec2ed344",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DualityKyle",
+        "repo": "advanced-desktop-indicator",
+        "type": "github"
+      }
+    },
+    "plasmoid-advanced-weather": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796224949,
+        "narHash": "sha256-JF/f+7aPsIVxG5NxHLYKvdhEY06rKy2w/Vircx4nZFY=",
+        "owner": "pnedyalkov91",
+        "repo": "advanced-weather-widget",
+        "rev": "f9150bbaf72ed2cffe187c6c7e95225937ce57a6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pnedyalkov91",
+        "repo": "advanced-weather-widget",
+        "type": "github"
+      }
+    },
+    "plasmoid-plasma-drawer": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1768852328,
+        "narHash": "sha256-1RShJo74wS2Y98RyAlTozR0mcrF+3oKJ9yv7L/u1Uzo=",
+        "owner": "p-connor",
+        "repo": "plasma-drawer",
+        "rev": "a1eec560875e9715ea3cf6e861b7a052abfd70f2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "p-connor",
+        "repo": "plasma-drawer",
+        "type": "github"
+      }
+    },
+    "plasmoid-takbir": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1787791727,
+        "narHash": "sha256-++k7RY2oR7EIXEKkIUNh2gsrCDd1t5kTSj6fRnf7zNQ=",
+        "owner": "abdulrahman-103",
+        "repo": "takbir",
+        "rev": "b4f883e95a5def4cdcb8e3bc6f6e7ec64417d96b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "abdulrahman-103",
+        "repo": "takbir",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "home-manager": "home-manager",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "plasma-manager": "plasma-manager",
+        "plasmoid-advanced-indicator": "plasmoid-advanced-indicator",
+        "plasmoid-advanced-weather": "plasmoid-advanced-weather",
+        "plasmoid-plasma-drawer": "plasmoid-plasma-drawer",
+        "plasmoid-takbir": "plasmoid-takbir",
+        "yamis-icons": "yamis-icons"
+      }
+    },
+    "yamis-icons": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795868689,
+        "narHash": "sha256-p2vZG9craWmXC8peJyHX4uu647fzqTPU1iYEvk15Slc=",
+        "ref": "refs/heads/main",
+        "rev": "69f0f8229ab5c9469f191b39e8e57b0841cc1700",
+        "revCount": 69,
+        "type": "git",
+        "url": "https://bitbucket.org/dirn-typo/yet-another-monochrome-icon-set.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://bitbucket.org/dirn-typo/yet-another-monochrome-icon-set.git"
       }
     }
   },

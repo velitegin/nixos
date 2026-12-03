@@ -61,7 +61,7 @@
   # ==========================================
   environment.systemPackages = with pkgs; [
     # --- Tarayıcı ve Masaüstü Uygulamaları ---
-    discord
+    discord 
     onlyoffice-desktopeditors
     antigravity-ide-fhs
     kdePackages.kate
@@ -69,6 +69,7 @@
     ladybird
     brave
     whatsie
+    vesktop
 
     # --- Sistem ve Terminal Araçları ---
     vim
